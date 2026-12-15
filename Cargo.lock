@@ -1151,7 +1151,7 @@ dependencies = [
 
 [[package]]
 name = "forma"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "forma-core",
  "rayon",
@@ -1171,7 +1171,7 @@ dependencies = [
 
 [[package]]
 name = "forma-core"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "blake3",
  "rusqlite",
