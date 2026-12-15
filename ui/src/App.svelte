@@ -105,13 +105,16 @@
       >
     </div>
 
-    <button class="brand ghost" onclick={() => go({ view: "projects" })} aria-label="Forma home">
+    <button class="brand ghost" onclick={() => go({ view: "projects" })} aria-label="Bench home">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m12 2 9 5-9 5-9-5z" fill="#8cc8f5" />
-        <path d="m3 7 9 5v10l-9-5z" fill="#5aa9e6" />
-        <path d="m21 7-9 5v10l9-5z" fill="#3476b0" />
+        <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#5D459B" />
+        <polygon points="12,10 17.5,13 12,16 6.5,13" fill="#F6F1E6" />
+        <polygon points="6.5,13 12,16 12,20.5 6.5,17.5" fill="#F6F1E6" />
+        <polygon points="17.5,13 12,16 12,20.5 17.5,17.5" fill="#E4DCC8" />
+        <rect x="9.5" y="4" width="5" height="2.4" rx="0.8" fill="#F5B32E" />
+        <polygon points="10.2,6.4 13.8,6.4 12.6,8.6 11.4,8.6" fill="#F5B32E" />
       </svg>
-      <span>Forma</span>
+      <span>Bench</span>
     </button>
 
     <nav class="primary" aria-label="Sections">

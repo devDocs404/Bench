@@ -1,13 +1,13 @@
 use crate::AppState;
-use forma_core::analysis::{analyze_file, file_fingerprint};
-use forma_core::cache::GeometryCache;
-use forma_core::db::Db;
-use forma_core::estimate::PrintSettings;
-use forma_core::model::{is_cad, is_importable, FileRecord, FileStatus, Material, Project};
-use forma_core::mesh::STATS_VERSION;
-use forma_core::pandora::{self, BomOp, Snapshot};
-use forma_core::slicer::{self, Assignment, SlicerReport};
-use forma_core::summary::{self, ProjectOverview, ProjectSummary};
+use bench_core::analysis::{analyze_file, file_fingerprint};
+use bench_core::cache::GeometryCache;
+use bench_core::db::Db;
+use bench_core::estimate::PrintSettings;
+use bench_core::model::{is_cad, is_importable, FileRecord, FileStatus, Material, Project};
+use bench_core::mesh::STATS_VERSION;
+use bench_core::pandora::{self, BomOp, Snapshot};
+use bench_core::slicer::{self, Assignment, SlicerReport};
+use bench_core::summary::{self, ProjectOverview, ProjectSummary};
 use rayon::prelude::*;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex};
@@ -19,7 +19,7 @@ fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
-fn with_db<T>(state: &AppState, f: impl FnOnce(&Db) -> forma_core::Result<T>) -> CmdResult<T> {
+fn with_db<T>(state: &AppState, f: impl FnOnce(&Db) -> bench_core::Result<T>) -> CmdResult<T> {
     let db = state.db.lock().map_err(err)?;
     f(&db).map_err(err)
 }
@@ -278,7 +278,7 @@ pub struct ViewedFile {
     name: String,
     /// Cache key for `view_mesh` / `view_thickness`.
     hash: String,
-    stats: forma_core::mesh::MeshStats,
+    stats: bench_core::mesh::MeshStats,
 }
 
 /// The model path this viewer window was opened for (`None` in the main window).
@@ -295,8 +295,8 @@ pub async fn viewer_target(
 #[tauri::command]
 pub async fn view_file(state: State<'_, AppState>, path: String) -> CmdResult<ViewedFile> {
     let p = PathBuf::from(&path);
-    if !forma_core::model::is_viewable(&p) {
-        return Err("Forma can only show .stl models in the viewer".into());
+    if !bench_core::model::is_viewable(&p) {
+        return Err("Bench can only show .stl models in the viewer".into());
     }
     let cache = state.cache.clone();
     let probe = p.clone();
@@ -309,7 +309,7 @@ pub async fn view_file(state: State<'_, AppState>, path: String) -> CmdResult<Vi
 }
 
 fn checked_hash(hash: &str) -> CmdResult<()> {
-    if forma_core::cache::is_valid_hash(hash) {
+    if bench_core::cache::is_valid_hash(hash) {
         Ok(())
     } else {
         Err("invalid model key".into())
@@ -340,7 +340,7 @@ pub async fn view_thickness(state: State<'_, AppState>, hash: String, inverted: 
         .map_err(err)
 }
 
-/// Brings the main Forma window forward, creating it if only viewers are open.
+/// Brings the main Bench window forward, creating it if only viewers are open.
 #[tauri::command]
 pub async fn show_main_window(app: AppHandle) -> CmdResult<()> {
     crate::show_main(&app).map_err(err)
@@ -388,7 +388,7 @@ pub async fn read_slicer_files(
             .map(|path| {
                 let p = PathBuf::from(&path);
                 let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                let _permit = forma_core::memgate::acquire(std::fs::metadata(&p).map_or(0, |m| m.len()));
+                let _permit = bench_core::memgate::acquire(std::fs::metadata(&p).map_or(0, |m| m.len()));
                 match slicer::parse_file(&p) {
                     Ok(report) => {
                         let assignments = slicer::match_models(&report, &name, &models);
@@ -507,7 +507,7 @@ pub async fn open_file_external(app: AppHandle, state: State<'_, AppState>, file
         .map_err(|e| format!("No program is set to open .{} files: {e}", file.format))
 }
 
-/// Opens Forma's data folder in Explorer.
+/// Opens Bench's data folder in Explorer.
 #[tauri::command]
 pub async fn open_data_dir(app: AppHandle) -> CmdResult<()> {
     use tauri::Manager;
@@ -606,7 +606,7 @@ pub async fn pandora_bom(state: State<'_, AppState>, op: BomOp) -> CmdResult<Bom
     let (url, token) = pandora_credentials(&state)?;
     let (created_id, snapshot) = tauri::async_runtime::spawn_blocking(move || {
         let created = pandora::apply(&url, &token, &op)?;
-        Ok::<_, forma_core::Error>((created, pandora::fetch_snapshot(&url, &token)?))
+        Ok::<_, bench_core::Error>((created, pandora::fetch_snapshot(&url, &token)?))
     })
     .await
     .map_err(err)?

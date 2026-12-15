@@ -607,8 +607,8 @@ mod tests {
     #[test]
     fn damaged_source_never_replaces_good_backup() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("forma.db");
-        let backup = dir.path().join("forma.backup.db");
+        let path = dir.path().join("bench.db");
+        let backup = dir.path().join("bench.backup.db");
         {
             let db = Db::open(&path).unwrap();
             db.create_project("Keep me").unwrap();
@@ -620,19 +620,19 @@ mod tests {
         // Cut the file short the way a broken checkpoint would.
         let bytes = std::fs::read(&path).unwrap();
         std::fs::write(&path, &bytes[..bytes.len() / 2]).unwrap();
-        let _ = std::fs::remove_file(dir.path().join("forma.db-wal"));
-        let _ = std::fs::remove_file(dir.path().join("forma.db-shm"));
+        let _ = std::fs::remove_file(dir.path().join("bench.db-wal"));
+        let _ = std::fs::remove_file(dir.path().join("bench.db-shm"));
         assert!(!Db::is_healthy(&path));
 
         assert!(Db::backup_file(&path, &backup).is_err());
         assert!(Db::is_healthy(&backup), "the good backup must survive");
-        assert!(!dir.path().join("forma.backup.db.tmp").exists());
+        assert!(!dir.path().join("bench.backup.db.tmp").exists());
     }
 
     #[test]
     fn migrations_are_idempotent() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("forma.db");
+        let path = dir.path().join("bench.db");
         Db::open(&path).unwrap();
         let db = Db::open(&path).unwrap();
         assert_eq!(db.list_materials().unwrap().len(), 7);

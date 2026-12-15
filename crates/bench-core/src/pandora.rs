@@ -660,11 +660,11 @@ mod tests {
     }
 
     /// Live check of the batch format against a real database; read-only (no writes).
-    /// `FORMA_PANDORA_URL=... FORMA_PANDORA_TOKEN=... cargo test -p forma-core live_ -- --ignored`
+    /// `BENCH_PANDORA_URL=... BENCH_PANDORA_TOKEN=... cargo test -p bench-core live_ -- --ignored`
     #[test]
     #[ignore]
     fn live_transaction_roundtrip() {
-        let (Ok(url), Ok(token)) = (std::env::var("FORMA_PANDORA_URL"), std::env::var("FORMA_PANDORA_TOKEN")) else {
+        let (Ok(url), Ok(token)) = (std::env::var("BENCH_PANDORA_URL"), std::env::var("BENCH_PANDORA_TOKEN")) else {
             return;
         };
         let rowid = run_transaction(&url, &token, vec![("SELECT count(*) FROM project".into(), vec![])]).unwrap();
@@ -676,21 +676,21 @@ mod tests {
     }
 
     /// Live end-to-end BOM edit test. WRITES to the database: creates a BOM named
-    /// "Forma live test (safe to delete)", exercises every op, then deletes it.
+    /// "Bench live test (safe to delete)", exercises every op, then deletes it.
     /// Ops are built from the same JSON the UI sends, so serde is covered too.
     #[test]
     #[ignore]
     fn live_bom_edit_roundtrip() {
-        let (Ok(url), Ok(token)) = (std::env::var("FORMA_PANDORA_URL"), std::env::var("FORMA_PANDORA_TOKEN")) else {
+        let (Ok(url), Ok(token)) = (std::env::var("BENCH_PANDORA_URL"), std::env::var("BENCH_PANDORA_TOKEN")) else {
             return;
         };
         let op = |v: Value| -> BomOp { serde_json::from_value(v).unwrap() };
         let snap = fetch_snapshot(&url, &token).unwrap();
         let part = snap.parts.iter().find(|p| p.available >= 3).expect("a part with stock").clone();
         let before = part.reserved;
-        let name = "Forma live test (safe to delete)";
+        let name = "Bench live test (safe to delete)";
 
-        let id = apply(&url, &token, &op(json!({"op": "createProject", "name": name, "notes": "made by Forma's test",
+        let id = apply(&url, &token, &op(json!({"op": "createProject", "name": name, "notes": "made by Bench's test",
             "lines": [{"partId": part.id, "refDes": "T1, T2", "requiredQty": 2},
                       {"partId": null, "rawText": "Unstocked test item", "requiredQty": 1}]})))
             .unwrap()

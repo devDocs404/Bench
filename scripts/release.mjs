@@ -25,5 +25,5 @@ run("node", ["scripts/version.mjs", version]);
 run("cargo", ["update", "--workspace", "--offline"]);
 run("git", ["add", "package.json", "src-tauri/tauri.conf.json", "Cargo.toml", "Cargo.lock"]);
 run("git", ["commit", "-m", `Release v${version}`]);
-run("git", ["tag", "-a", `v${version}`, "-m", `Forma v${version}`]);
+run("git", ["tag", "-a", `v${version}`, "-m", `Bench v${version}`]);
 console.log(`\nTagged v${version}. Push it to build the installers on GitHub:\n\n  git push --follow-tags\n`);

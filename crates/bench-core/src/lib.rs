@@ -1,4 +1,4 @@
-//! Forma core library.
+//! Bench core library.
 //!
 //! Everything expensive or stateful lives here, independent of any UI:
 //! mesh parsing, geometry analysis, material estimation, the geometry cache

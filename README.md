@@ -1,6 +1,12 @@
-# Forma
+<div align="center">
+
+<img src="src-tauri/icons/128x128.png" width="96" alt="Bench icon">
+
+# Bench
 
 Lightweight, offline-first 3D print cost manager and electronics inventory hub. Tauri 2 + Rust core + Svelte/three.js.
+
+</div>
 
 - **Prints:** projects of STL files, a filament estimate tuned against Cura, supplier rates in ₹ (₹/g per material), and real weight and print time read from slicer files (Cura, PrusaSlicer, OrcaSlicer, Bambu Studio).
 - **Quotes:** supplier or own-printer pricing (filament + machine time), labour, fixed costs, the electronics BOM, units and margin, exported as a customer PDF.
@@ -29,7 +35,7 @@ Open the draft release on GitHub, check it, and publish. The workflow type-check
 
 ### In-app updates
 
-Installed copies check `https://github.com/devDocs404/Forma/releases/latest/download/latest.json` a few seconds after start-up (and from Settings → Updates), then download, verify and install the update and restart. This needs:
+Installed copies check `https://github.com/devDocs404/Bench/releases/latest/download/latest.json` a few seconds after start-up (and from Settings → Updates), then download, verify and install the update and restart. This needs:
 
 - the repository (or at least its releases) to be **public**, so the app can download without signing in;
 - the GitHub secret `TAURI_SIGNING_PRIVATE_KEY`, holding the private key from `C:\Users\shaik\.tauri\forma-updater.key`. CI signs the update bundles with it and uploads `latest.json` to the release. The matching public key is in `src-tauri/tauri.conf.json`.
@@ -44,7 +50,7 @@ STEP, 3MF, SCAD, IGES, F3D and FCStd files can be added to a project like STL fi
 
 ## Slicer files and quotes
 
-Drop G-code or a sliced 3MF onto a project (or use **Slicer files**, or the layers button on a model row). Forma reads:
+Drop G-code or a sliced 3MF onto a project (or use **Slicer files**, or the layers button on a model row). Bench reads:
 
 | Slicer | Weight | Time | Objects |
 |---|---|---|---|
@@ -60,14 +66,14 @@ The Cost tab turns this into a quote: printed parts at supplier ₹/g, or own pr
 
 | Path | What |
 |---|---|
-| `crates/forma-core` | Everything heavy and stateful, UI-free: STL parser, mesh stats (volume, area, bbox), print estimator, content-addressed geometry cache, SQLite store + migrations, summaries |
+| `crates/bench-core` | Everything heavy and stateful, UI-free: STL parser, mesh stats (volume, area, bbox), print estimator, content-addressed geometry cache, SQLite store + migrations, summaries |
 | `src-tauri` | Thin command layer. Background analysis on rayon; one writer thread updates SQLite and emits `file-updated` |
 | `ui` | Svelte 5 frontend. `lib/viewer.ts` is the three.js viewer (render-on-demand, Z-up) |
 | `app-icon.png` | Source icon; regenerate the set with `npx tauri icon app-icon.png` |
 
 ## Data
 
-`%APPDATA%\dev.forma.desktop\`: `forma.db` (SQLite, WAL), `forma.backup.db` (snapshot taken at every launch), `cache\<blake3>.mesh|.json` (parsed geometry + stats, shared across projects).
+`%APPDATA%\dev.bench.desktop\`: `bench.db` (SQLite, WAL), `bench.backup.db` (snapshot taken at every launch), `cache\<blake3>.mesh|.json` (parsed geometry + stats, shared across projects). On first launch, Bench automatically copies any existing data from `%APPDATA%\dev.forma.desktop\` non-destructively.
 
 Removing a file or project only removes records. Source files are never deleted.
 
@@ -80,13 +86,13 @@ Removing a file or project only removes records. Source files are never deleted.
 
 Settings → Pandora: the Turso URL plus a token (`turso db tokens create <db>`; a `--read-only` token is enough for viewing). One HTTPS request (`/v2/pipeline`) reads parts, supplier links, projects, BOM lines and remembered BOM matches. Reserved and available stock follow Pandora's rules. The last snapshot is kept locally for offline use.
 
-BOM edits follow Pandora's own rules and run as one transaction each (a Hrana batch with BEGIN/COMMIT/ROLLBACK): built projects are read-only, status only moves planned ↔ cancelled (building, which deducts stock, stays in Pandora), and `updated_at` is set explicitly. BOM import groups lines by value + package and matches them in Pandora's order (remembered match → supplier part number → normalised value + package → name), then remembers confirmed matches in `bom_match`, so imports in Forma and Pandora teach each other.
+BOM edits follow Pandora's own rules and run as one transaction each (a Hrana batch with BEGIN/COMMIT/ROLLBACK): built projects are read-only, status only moves planned ↔ cancelled (building, which deducts stock, stays in Pandora), and `updated_at` is set explicitly. BOM import groups lines by value + package and matches them in Pandora's order (remembered match → supplier part number → normalised value + package → name), then remembers confirmed matches in `bom_match`, so imports in Bench and Pandora teach each other.
 
 ## Tests and benchmarks
 
 ```powershell
-cargo test -p forma-core
-cargo run --release -p forma-core --example bench -- path\to\big.stl
+cargo test -p bench-core
+cargo run --release -p bench-core --example bench -- path\to\big.stl
 npm run check
 ```
 

@@ -334,12 +334,12 @@ mod tests {
     }
 }
 
-/// `FORMA_THICKNESS_FILES="a.stl;b.stl" cargo test -p forma-core --release thickness_report -- --ignored --nocapture`
+/// `BENCH_THICKNESS_FILES="a.stl;b.stl" cargo test -p bench-core --release thickness_report -- --ignored --nocapture`
 #[cfg(test)]
 #[test]
 #[ignore]
 fn thickness_report() {
-    let files = std::env::var("FORMA_THICKNESS_FILES").unwrap_or_default();
+    let files = std::env::var("BENCH_THICKNESS_FILES").unwrap_or_default();
     for f in files.split(';').filter(|f| !f.is_empty()) {
         let mesh = crate::stl::parse(&std::fs::read(f).unwrap()).unwrap();
         let start = std::time::Instant::now();

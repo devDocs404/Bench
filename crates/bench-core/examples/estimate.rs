@@ -1,11 +1,11 @@
 //! Estimate filament for STL files with default print settings (PLA, 1.24 g/cm³).
 //!
-//!   cargo run --release -p forma-core --example estimate -- part.stl [more.stl ...]
+//!   cargo run --release -p bench-core --example estimate -- part.stl [more.stl ...]
 //!
-//! Use it to compare Forma against a slicer when tuning the estimator.
+//! Use it to compare Bench against a slicer when tuning the estimator.
 
-use forma_core::estimate::{estimate, PrintSettings};
-use forma_core::stl;
+use bench_core::estimate::{estimate, PrintSettings};
+use bench_core::stl;
 
 fn main() {
     let s = PrintSettings::default();

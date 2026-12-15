@@ -14,7 +14,7 @@ export type Route =
 
 export type Section = "prints" | "inventory" | "settings";
 
-const ROUTE_KEY = "forma.route";
+const ROUTE_KEY = "bench.route";
 function initialRoute(): Route {
   try {
     const r = JSON.parse(localStorage.getItem(ROUTE_KEY) ?? "null");

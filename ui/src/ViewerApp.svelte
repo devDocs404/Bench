@@ -7,7 +7,7 @@
   import type { ViewerSource } from "./lib/viewer";
   import Viewer from "./lib/Viewer.svelte";
 
-  // Forma's default wall limits (see PrintSettings::default in forma-core).
+  // Bench's default wall limits (see PrintSettings::default in bench-core).
   const WALLS = { minMm: 1.2, preferredMm: 1.6, scale: 1 };
 
   let file = $state.raw<ViewedFile | null>(null);
@@ -43,7 +43,7 @@
         <span>{int(file.stats.triangles)} triangles</span>
       </div>
     {/if}
-    <button class="sm ghost" onclick={() => api.showMainWindow()} title="Open the main Forma window">Open Forma</button>
+    <button class="sm ghost" onclick={() => api.showMainWindow()} title="Open the main Bench window">Open Bench</button>
   </header>
   <div class="stage">
     {#if error}

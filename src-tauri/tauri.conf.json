@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Forma",
+  "productName": "Bench",
   "version": "0.2.4",
-  "identifier": "dev.forma.desktop",
+  "identifier": "dev.bench.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "Forma",
+        "title": "Bench",
         "width": 1400,
         "height": 880,
         "minWidth": 960,
@@ -53,7 +53,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE5MjdFRkI4MjgwNkQ1RTQKUldUazFRWW91TzhuR1ZwMU5hOTdzejlSaExMbmhMVTZyT1JETmQ5ZzlSTFAxUm9GTUhwa2lCdnYK",
       "endpoints": [
-        "https://github.com/devDocs404/Forma/releases/latest/download/latest.json"
+        "https://github.com/devDocs404/Bench/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

@@ -91,7 +91,7 @@
     menuFor = null;
     const ok = await confirmDialog({
       title: `Delete “${o.project.name}”?`,
-      message: "Removes the project and its file list from Forma. Your STL files on disk are not touched.",
+      message: "Removes the project and its file list from Bench. Your STL files on disk are not touched.",
       confirmLabel: "Delete project",
       danger: true,
     });
@@ -144,7 +144,7 @@
         <h2>No projects match “{query}”</h2>
       {:else}
         <h2>No print projects yet</h2>
-        <p>A project groups the STL files for one build. Forma estimates filament from them and prices them at your supplier's rates.</p>
+        <p>A project groups the STL files for one build. Bench estimates filament from them and prices them at your supplier's rates.</p>
         <button class="primary" onclick={create}><Icon name="plus" size={14} /> Create your first project</button>
       {/if}
     </div>

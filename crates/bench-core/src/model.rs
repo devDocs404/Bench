@@ -110,7 +110,7 @@ impl Material {
     }
 }
 
-/// Formats Forma can import now.
+/// Formats Bench can import now.
 pub const SUPPORTED_EXTENSIONS: &[&str] = &["stl"];
 /// CAD / design source files: kept with the project and opened in the CAD app,
 /// but not analysed or priced. A sliced `.gcode.3mf` is a slicer file, not CAD.
@@ -124,7 +124,7 @@ pub fn is_cad(path: &Path) -> bool {
     CAD_EXTENSIONS.contains(&format_of(path).as_str()) && !name.ends_with(".gcode.3mf")
 }
 
-/// True for anything Forma imports: printable models and CAD files.
+/// True for anything Bench imports: printable models and CAD files.
 pub fn is_importable(path: &Path) -> bool {
     SUPPORTED_EXTENSIONS.contains(&format_of(path).as_str()) || is_cad(path)
 }

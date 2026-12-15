@@ -4,7 +4,7 @@
 #   git push --follow-tags        (starts this workflow)
 #
 # Then open the draft release on GitHub, check it and press Publish. Once published,
-# installed copies of Forma see the update (they read latest.json from the latest release).
+# installed copies of Bench see the update (they read latest.json from the latest release).
 # It can also be started by hand from the Actions tab ("Run workflow").
 name: Release
 
@@ -50,7 +50,7 @@ jobs:
         run: npx svelte-check --tsconfig ./tsconfig.json --threshold error
 
       - name: Test core
-        run: cargo test -p forma-core --locked
+        run: cargo test -p bench-core --locked
 
       - name: Build installers and create draft release
         uses: tauri-apps/tauri-action@v0
@@ -61,12 +61,12 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v__VERSION__' }}
-          releaseName: Forma v__VERSION__
+          releaseName: Bench v__VERSION__
           releaseBody: |
-            Windows installers for Forma v__VERSION__.
+            Windows installers for Bench v__VERSION__.
 
-            - **Forma_x.y.z_x64-setup.exe**: the usual installer (recommended)
-            - **Forma_x.y.z_x64_en-US.msi**: Windows Installer package
+            - **Bench_x.y.z_x64-setup.exe**: the usual installer (recommended)
+            - **Bench_x.y.z_x64_en-US.msi**: Windows Installer package
 
             Windows may say "unknown publisher" because the installer isn't code-signed: choose More info → Run anyway.
           releaseDraft: true

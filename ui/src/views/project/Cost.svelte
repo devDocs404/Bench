@@ -217,11 +217,11 @@
       {#if ratio}
         <p class="muted">
           Across {t.slicerFiles} model{t.slicerFiles > 1 ? "s" : ""} with slicer weights, your slicer reports
-          <b>{grams(t.slicerWeightG)}</b> and Forma estimates <b>{grams(t.slicerEstimateG)}</b>
+          <b>{grams(t.slicerWeightG)}</b> and Bench estimates <b>{grams(t.slicerEstimateG)}</b>
           ({((t.slicerEstimateG / t.slicerWeightG - 1) * 100).toFixed(1)}%).
         </p>
       {:else}
-        <p class="muted">Load slicer files (or type slicer weights) on the Models tab. Forma uses them for the quote and shows how far off the estimate is.</p>
+        <p class="muted">Load slicer files (or type slicer weights) on the Models tab. Bench uses them for the quote and shows how far off the estimate is.</p>
       {/if}
     </div>
     {#if ratio && Math.abs(ratio - 1) > 0.005}

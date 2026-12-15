@@ -58,7 +58,7 @@
       <div class="icon-box"><Icon name="database" size={18} /></div>
       <div class="grow">
         <h2>Pandora inventory</h2>
-        <p class="muted">Connection to the Turso database behind Pandora. Forma reads parts and stock, and writes only BOMs (projects and their lines). Stock counts are never changed.</p>
+        <p class="muted">Connection to the Turso database behind Pandora. Bench reads parts and stock, and writes only BOMs (projects and their lines). Stock counts are never changed.</p>
       </div>
       {#if pandora.snapshot}
         <span class="badge ok"><span class="dot"></span>Synced {ago(pandora.snapshot.syncedAt)}</span>
@@ -93,7 +93,7 @@
           <li>Database URL: <code>turso db show &lt;db-name&gt; --url</code> (the same value as Pandora's <code>DATABASE_URL</code>).</li>
           <li>Token: <code>turso db tokens create &lt;db-name&gt;</code> (a <code>--read-only</code> token works too, but then BOMs can only be viewed)</li>
         </ol>
-        <p class="note">The token is stored only in Forma's local database on this PC. It is sent only to your Turso URL and never shown again.</p>
+        <p class="note">The token is stored only in Bench's local database on this PC. It is sent only to your Turso URL and never shown again.</p>
       </details>
     </div>
   </section>
@@ -116,14 +116,14 @@
       <div class="grow">
         <h2>Updates</h2>
         <p class="muted">
-          Forma {updater.current ? `v${updater.current}` : ""}.
+          Bench {updater.current ? `v${updater.current}` : ""}.
           {#if updater.phase === "checking"}Checking…
           {:else if updater.phase === "none"}You're on the latest version.
           {:else if updater.phase === "available"}Version {updater.version} is available.
           {:else if updater.phase === "downloading"}Downloading v{updater.version}… {Math.round(updater.progress * 100)}%
-          {:else if updater.phase === "installing"}Installing, Forma will restart…
+          {:else if updater.phase === "installing"}Installing, Bench will restart…
           {:else if updater.phase === "error"}<span class="err-text">Couldn't check: {updater.error}</span>
-          {:else}Checked automatically when Forma starts.{/if}
+          {:else}Checked automatically when Bench starts.{/if}
         </p>
       </div>
       {#if updater.phase === "available"}
@@ -147,7 +147,7 @@
     </div>
   </section>
 
-  <p class="note">Forma 0.2 · offline-first · all amounts in ₹</p>
+  <p class="note">Bench 0.2 · offline-first · all amounts in ₹</p>
 </div>
 
 <style>

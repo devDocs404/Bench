@@ -1,5 +1,5 @@
 // CAD / design source files: listed above the printable models, opened in the CAD app,
-// never analysed or priced. Mirrors CAD_EXTENSIONS in crates/forma-core/src/model.rs.
+// never analysed or priced. Mirrors CAD_EXTENSIONS in crates/bench-core/src/model.rs.
 import { api } from "./api";
 import { toast } from "./stores.svelte";
 

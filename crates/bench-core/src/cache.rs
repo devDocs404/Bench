@@ -20,7 +20,7 @@ mod hash_tests {
     fn hash_keys_are_checked() {
         assert!(is_valid_hash(&"ab12".repeat(16)));
         assert!(is_valid_hash(blake3::hash(b"x").to_hex().as_str()));
-        assert!(!is_valid_hash("../forma"));
+        assert!(!is_valid_hash("../bench"));
         assert!(!is_valid_hash(&"AB12".repeat(16)));
         assert!(!is_valid_hash(&format!("{}..", "a".repeat(62))));
     }
@@ -51,7 +51,7 @@ impl GeometryCache {
         }
         let bytes = fs::read(self.stats_path(hash)).ok()?;
         let stats: MeshStats = serde_json::from_slice(&bytes).ok()?;
-        // Stats from an older Forma lack newer fields: treat as a miss so they are recomputed.
+        // Stats from an older Bench lack newer fields: treat as a miss so they are recomputed.
         (stats.version == STATS_VERSION).then_some(stats)
     }
 

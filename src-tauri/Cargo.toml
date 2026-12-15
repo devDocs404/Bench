@@ -1,19 +1,19 @@
 [package]
-name = "forma"
-description = "Forma — lightweight 3D model & printing cost manager"
+name = "bench"
+description = "Bench — lightweight 3D print cost manager and electronics inventory hub"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "forma_lib"
+name = "bench_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-forma-core = { path = "../crates/forma-core" }
+bench-core = { path = "../crates/bench-core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }

@@ -1,13 +1,13 @@
 //! Analysis benchmark.
 //!
-//!   cargo run --release -p forma-core --example bench -- <file.stl> [more.stl ...]
-//!   cargo run --release -p forma-core --example bench            # synthetic UV sphere
+//!   cargo run --release -p bench-core --example bench -- <file.stl> [more.stl ...]
+//!   cargo run --release -p bench-core --example bench            # synthetic UV sphere
 //!
 //! Prints parse+stats time per file. Run on representative large meshes before
 //! making performance claims (PRD §15).
 
-use forma_core::mesh::Mesh;
-use forma_core::stl;
+use bench_core::mesh::Mesh;
+use bench_core::stl;
 use std::time::Instant;
 
 fn uv_sphere(r: f32, seg: usize) -> Mesh {
