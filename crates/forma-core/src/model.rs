@@ -129,6 +129,11 @@ pub fn is_importable(path: &Path) -> bool {
     SUPPORTED_EXTENSIONS.contains(&format_of(path).as_str()) || is_cad(path)
 }
 
+/// True for files the standalone viewer can open (double-click in Explorer).
+pub fn is_viewable(path: &Path) -> bool {
+    SUPPORTED_EXTENSIONS.contains(&format_of(path).as_str())
+}
+
 pub fn format_of(path: &Path) -> String {
     path.extension()
         .and_then(|e| e.to_str())
@@ -141,4 +146,17 @@ pub fn now_ms() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn viewable_is_stl_only() {
+        assert!(is_viewable(Path::new(r"C:\parts\Bracket.STL")));
+        assert!(!is_viewable(Path::new("case.step")));
+        assert!(!is_viewable(Path::new("plate.gcode.3mf")));
+        assert!(!is_viewable(Path::new("noext")));
+    }
 }

@@ -12,6 +12,8 @@
   "app": {
     "windows": [
       {
+        "label": "main",
+        "create": false,
         "title": "Forma",
         "width": 1400,
         "height": 880,
@@ -37,7 +39,15 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "createUpdaterArtifacts": false
+    "createUpdaterArtifacts": false,
+    "fileAssociations": [
+      {
+        "ext": ["stl"],
+        "name": "STL model",
+        "description": "3D model",
+        "role": "Viewer"
+      }
+    ]
   },
   "plugins": {
     "updater": {

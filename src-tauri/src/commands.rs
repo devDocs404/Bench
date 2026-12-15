@@ -269,6 +269,83 @@ pub async fn get_mesh(state: State<'_, AppState>, file_id: i64) -> CmdResult<Res
     state.cache.load_mesh_bytes(&a.hash).map(Response::new).map_err(err)
 }
 
+// ---------- standalone viewer (double-clicked STL; nothing is saved to the DB) ----------
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ViewedFile {
+    path: String,
+    name: String,
+    /// Cache key for `view_mesh` / `view_thickness`.
+    hash: String,
+    stats: forma_core::mesh::MeshStats,
+}
+
+/// The model path this viewer window was opened for (`None` in the main window).
+#[tauri::command]
+pub async fn viewer_target(
+    window: tauri::WebviewWindow,
+    targets: State<'_, crate::ViewerTargets>,
+) -> CmdResult<Option<String>> {
+    let map = targets.0.lock().map_err(err)?;
+    Ok(map.get(window.label()).cloned())
+}
+
+/// Parses a model into the geometry cache (not into any project) for the viewer window.
+#[tauri::command]
+pub async fn view_file(state: State<'_, AppState>, path: String) -> CmdResult<ViewedFile> {
+    let p = PathBuf::from(&path);
+    if !forma_core::model::is_viewable(&p) {
+        return Err("Forma can only show .stl models in the viewer".into());
+    }
+    let cache = state.cache.clone();
+    let probe = p.clone();
+    let a = tauri::async_runtime::spawn_blocking(move || analyze_file(&probe, &cache))
+        .await
+        .map_err(err)?
+        .map_err(err)?;
+    let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.clone());
+    Ok(ViewedFile { path, name, hash: a.hash, stats: a.stats })
+}
+
+fn checked_hash(hash: &str) -> CmdResult<()> {
+    if forma_core::cache::is_valid_hash(hash) {
+        Ok(())
+    } else {
+        Err("invalid model key".into())
+    }
+}
+
+/// Raw LE f32 triangle soup of a model opened with `view_file`.
+#[tauri::command]
+pub async fn view_mesh(state: State<'_, AppState>, hash: String) -> CmdResult<Response> {
+    checked_hash(&hash)?;
+    let cache = state.cache.clone();
+    tauri::async_runtime::spawn_blocking(move || cache.load_mesh_bytes(&hash))
+        .await
+        .map_err(err)?
+        .map(Response::new)
+        .map_err(err)
+}
+
+/// Per-triangle wall thickness of a model opened with `view_file`.
+#[tauri::command]
+pub async fn view_thickness(state: State<'_, AppState>, hash: String, inverted: bool) -> CmdResult<Response> {
+    checked_hash(&hash)?;
+    let cache = state.cache.clone();
+    tauri::async_runtime::spawn_blocking(move || cache.thickness_bytes(&hash, inverted))
+        .await
+        .map_err(err)?
+        .map(Response::new)
+        .map_err(err)
+}
+
+/// Brings the main Forma window forward, creating it if only viewers are open.
+#[tauri::command]
+pub async fn show_main_window(app: AppHandle) -> CmdResult<()> {
+    crate::show_main(&app).map_err(err)
+}
+
 #[tauri::command]
 pub async fn set_file_quantity(state: State<'_, AppState>, id: i64, quantity: i64) -> CmdResult<()> {
     with_db(&state, |db| db.set_file_quantity(id, quantity))

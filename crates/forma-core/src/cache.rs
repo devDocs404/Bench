@@ -6,6 +6,26 @@ use crate::Result;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// True for a cache key as made by `analyze_file` (64 lowercase hex chars). Keys that
+/// come from the UI are checked with this so they can't name a path outside the cache.
+pub fn is_valid_hash(hash: &str) -> bool {
+    hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+#[cfg(test)]
+mod hash_tests {
+    use super::is_valid_hash;
+
+    #[test]
+    fn hash_keys_are_checked() {
+        assert!(is_valid_hash(&"ab12".repeat(16)));
+        assert!(is_valid_hash(blake3::hash(b"x").to_hex().as_str()));
+        assert!(!is_valid_hash("../forma"));
+        assert!(!is_valid_hash(&"AB12".repeat(16)));
+        assert!(!is_valid_hash(&format!("{}..", "a".repeat(62))));
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct GeometryCache {
     dir: PathBuf,

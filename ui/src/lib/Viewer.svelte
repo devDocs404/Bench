@@ -2,11 +2,26 @@
   import { onMount } from "svelte";
   import { api } from "./api";
   import Icon from "./ui/Icon.svelte";
-  import { ModelViewer, type ViewName } from "./viewer";
+  import { ModelViewer, type ViewName, type ViewerSource } from "./viewer";
   import { viewerPrefs } from "./stores.svelte";
 
   type Walls = { minMm: number; preferredMm: number; scale: number };
-  let { fileId, color, walls }: { fileId: number | null; color?: string; walls?: Walls } = $props();
+  let {
+    fileId = null,
+    source = null,
+    color,
+    walls,
+  }: { fileId?: number | null; source?: ViewerSource | null; color?: string; walls?: Walls } = $props();
+
+  /** The model to show: an explicit source, else the project file. */
+  const model = $derived<ViewerSource | null>(
+    source ??
+      (fileId == null
+        ? null
+        : { key: `f${fileId}`, mesh: () => api.getMesh(fileId!), thickness: () => api.getThicknessMap(fileId!) }),
+  );
+  /** Numeric id for the three.js scene (the standalone viewer shows one model, id 0). */
+  const sceneId = $derived(fileId ?? 0);
 
   let host: HTMLDivElement;
   let viewer = $state.raw<ModelViewer | null>(null);
@@ -22,7 +37,7 @@
   let loadToken = 0;
   let wallsToken = 0;
   /** Bumped each time a model is (re)built, so wall colours are re-applied to the new mesh. */
-  let shown = $state<{ id: number; n: number } | null>(null);
+  let shown = $state.raw<{ id: number; key: string; thickness: () => Promise<Float32Array>; n: number } | null>(null);
 
   // Recently viewed meshes and wall maps, so switching back is instant. Least recently
   // used entries go first once the total passes the budget; the one on screen always stays.
@@ -39,7 +54,7 @@
     cachedBytes += data.byteLength;
     for (const [k, v] of cache) {
       if (cachedBytes <= BUDGET_BYTES) break;
-      if (k === key || k === `m${fileId}` || k === `t${fileId}`) continue;
+      if (k === key || k === `m${model?.key}` || k === `t${model?.key}`) continue;
       cache.delete(k);
       cachedBytes -= v.byteLength;
     }
@@ -73,26 +88,27 @@
   });
 
   $effect(() => {
-    const id = fileId;
+    const m = model;
+    const id = sceneId;
     const c = color;
     if (!viewer) return;
     const token = ++loadToken;
     error = null;
-    if (id == null) {
+    if (m == null) {
       viewer.clear();
       shown = null;
       loading = false;
       return;
     }
-    loading = !cache.has(`m${id}`);
-    cached(`m${id}`, () => api.getMesh(id))
+    loading = !cache.has(`m${m.key}`);
+    cached(`m${m.key}`, m.mesh)
       .then((positions) => {
         if (token !== loadToken || !viewer) return; // a newer selection won
         viewer.clear();
         viewer.setModel(id, positions, c);
         viewer.setWireframe(wireframe);
         viewer.setBoundingBox(bbox);
-        shown = { id, n: token };
+        shown = { id, key: m.key, thickness: m.thickness, n: token };
       })
       .catch((e) => token === loadToken && (error = String(e)))
       .finally(() => token === loadToken && (loading = false));
@@ -112,8 +128,8 @@
       v.setThickness(s.id, null);
       return;
     }
-    wallsBusy = !cache.has(`t${s.id}`);
-    cached(`t${s.id}`, () => api.getThicknessMap(s.id))
+    wallsBusy = !cache.has(`t${s.key}`);
+    cached(`t${s.key}`, s.thickness)
       .then((map) => {
         if (token === wallsToken) v.setThickness(s.id, map, w.minMm, w.preferredMm, w.scale);
       })
@@ -185,7 +201,7 @@
 
   {#if loading}<div class="overlay"><span class="spinner"></span></div>{/if}
   {#if error}<div class="overlay err">{error}</div>{/if}
-  {#if fileId == null && !loading}<div class="overlay muted">No preview</div>{/if}
+  {#if model == null && !loading}<div class="overlay muted">No preview</div>{/if}
   <div class="hint faint">Drag to orbit · right-drag to pan · scroll to zoom</div>
 </div>
 

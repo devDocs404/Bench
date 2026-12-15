@@ -4,6 +4,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 export type ViewName = "front" | "back" | "left" | "right" | "top" | "bottom" | "iso";
 
+/** Where Viewer.svelte gets a model that isn't a project file (the standalone viewer window). */
+export type ViewerSource = {
+  /** Cache key, unique per model. */
+  key: string;
+  mesh: () => Promise<Float32Array>;
+  thickness: () => Promise<Float32Array>;
+};
+
 const VIEW_DIRS: Record<ViewName, [number, number, number]> = {
   front: [0, -1, 0],
   back: [0, 1, 0],

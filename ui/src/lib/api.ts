@@ -55,6 +55,15 @@ export interface MeshStats {
   thickness?: Thickness;
 }
 
+/** A model opened in the standalone viewer (`view_file`). */
+export interface ViewedFile {
+  path: string;
+  name: string;
+  /** Key for `viewMesh` / `viewThickness`. */
+  hash: string;
+  stats: MeshStats;
+}
+
 /** Area-weighted wall-thickness histogram (0.1 mm bins, 0–3 mm). */
 export interface Thickness {
   hist: number[];
@@ -325,6 +334,14 @@ export const api = {
     new Float32Array(await invoke<ArrayBuffer>("get_thickness_map", { fileId })),
   getMesh: async (fileId: number) =>
     new Float32Array(await invoke<ArrayBuffer>("get_mesh", { fileId })),
+  // Standalone viewer (a double-clicked .stl; nothing is saved to a project).
+  /** The model this viewer window was opened for; null in the main window. */
+  viewerTarget: () => invoke<string | null>("viewer_target"),
+  viewFile: (path: string) => invoke<ViewedFile>("view_file", { path }),
+  viewMesh: async (hash: string) => new Float32Array(await invoke<ArrayBuffer>("view_mesh", { hash })),
+  viewThickness: async (hash: string, inverted: boolean) =>
+    new Float32Array(await invoke<ArrayBuffer>("view_thickness", { hash, inverted })),
+  showMainWindow: () => invoke<void>("show_main_window"),
   listMaterials: () => invoke<Material[]>("list_materials"),
   saveMaterial: (material: Material) => invoke<Material>("save_material", { material }),
   deleteMaterial: (id: number) => invoke<void>("delete_material", { id }),

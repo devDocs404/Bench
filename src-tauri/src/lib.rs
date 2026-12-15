@@ -10,28 +10,84 @@ mod commands;
 
 use forma_core::cache::GeometryCache;
 use forma_core::db::Db;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use tauri::Manager;
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub struct AppState {
     pub db: Arc<Mutex<Db>>,
     pub cache: GeometryCache,
 }
 
+/// The model each viewer window shows, by window label. The window asks for it with
+/// `viewer_target` once its page has loaded.
+#[derive(Default)]
+pub struct ViewerTargets(pub Mutex<HashMap<String, String>>);
+
+const MAIN: &str = "main";
+const VIEWER_PREFIX: &str = "viewer-";
+
+/// First launch argument that is a model the viewer can show (Explorer passes the
+/// double-clicked file). Relative paths are resolved against `cwd`.
+fn model_arg(args: &[String], cwd: &Path) -> Option<PathBuf> {
+    args.iter().skip(1).map(|a| cwd.join(a)).find(|p| p.is_file() && forma_core::model::is_viewable(p))
+}
+
+/// Opens a lightweight window that shows only the 3D model at `path`.
+fn open_viewer(app: &AppHandle, path: &Path) -> tauri::Result<()> {
+    static NEXT: AtomicUsize = AtomicUsize::new(1);
+    let label = format!("{VIEWER_PREFIX}{}", NEXT.fetch_add(1, Ordering::Relaxed));
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    if let Some(t) = app.try_state::<ViewerTargets>() {
+        t.0.lock().unwrap_or_else(|e| e.into_inner()).insert(label.clone(), path.to_string_lossy().into_owned());
+    }
+    let w = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
+        .title(format!("{name} — Forma"))
+        .inner_size(1000.0, 720.0)
+        .min_inner_size(480.0, 360.0)
+        .disable_drag_drop_handler()
+        .build()?;
+    let _ = w.set_focus();
+    Ok(())
+}
+
+/// Shows the main window, creating it from `tauri.conf.json` if only viewers are open.
+pub(crate) fn show_main(app: &AppHandle) -> tauri::Result<()> {
+    let w = match app.get_webview_window(MAIN) {
+        Some(w) => w,
+        None => {
+            let cfg = app.config().app.windows.iter().find(|w| w.label == MAIN).cloned();
+            let cfg = cfg.ok_or_else(|| tauri::Error::WindowNotFound)?;
+            WebviewWindowBuilder::from_config(app, &cfg)?.build()?
+        }
+    };
+    let _ = w.unminimize();
+    let _ = w.show();
+    let _ = w.set_focus();
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         // Must be first: a second copy of Forma (installed or dev, same app id) would open the
-        // same database, so it exits immediately and brings the running window forward instead.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = app.webview_windows().values().next() {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
+        // same database, so it exits immediately and hands its arguments to this one: a
+        // double-clicked model opens a viewer here, anything else brings the main window forward.
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            let shown = match model_arg(&args, Path::new(&cwd)) {
+                Some(path) => open_viewer(app, &path),
+                None => show_main(app),
+            };
+            if let Err(e) = shown {
+                eprintln!("forma: couldn't open window: {e}");
             }
         }))
-        // Remembers size, position and maximized state between launches.
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        // Remembers the main window's size, position and maximized state between launches.
+        // Viewer windows always open at their default size.
+        .plugin(tauri_plugin_window_state::Builder::default().with_filter(|label| label == MAIN).build())
+        .manage(ViewerTargets::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
@@ -69,16 +125,30 @@ pub fn run() {
             let state = AppState { db: Arc::new(Mutex::new(db)), cache };
             commands::requeue_stale(app.handle().clone(), &state);
             app.manage(state);
+
+            // Launched by double-clicking a model: show just the viewer. Otherwise the main window.
+            let args: Vec<String> = std::env::args().collect();
+            let cwd = std::env::current_dir().unwrap_or_default();
+            match model_arg(&args, &cwd) {
+                Some(path) => open_viewer(app.handle(), &path)?,
+                None => show_main(app.handle())?,
+            }
             Ok(())
         })
-        // Minimised: let WebView2 trim its memory. Restored: back to normal.
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::Resized(_) = event {
+        .on_window_event(|window, event| match event {
+            // Minimised: let WebView2 trim its memory. Restored: back to normal.
+            tauri::WindowEvent::Resized(_) => {
                 let low = window.is_minimized().unwrap_or(false);
                 if let Some(w) = window.app_handle().get_webview_window(window.label()) {
                     memory::set_low(&w, low);
                 }
             }
+            tauri::WindowEvent::Destroyed if window.label().starts_with(VIEWER_PREFIX) => {
+                if let Some(t) = window.app_handle().try_state::<ViewerTargets>() {
+                    t.0.lock().unwrap_or_else(|e| e.into_inner()).remove(window.label());
+                }
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             commands::project_overviews,
@@ -112,6 +182,11 @@ pub fn run() {
             commands::put_setting,
             commands::check_files,
             commands::get_mesh,
+            commands::viewer_target,
+            commands::view_file,
+            commands::view_mesh,
+            commands::view_thickness,
+            commands::show_main_window,
             commands::list_materials,
             commands::save_material,
             commands::delete_material,
