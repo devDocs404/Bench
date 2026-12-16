@@ -1,30 +1,23 @@
-/* Bench design tokens: Pandora's Geist language (ink on canvas, hairlines, mono numbers). */
+/* Forma (Bench) design tokens: aliased to shared suite-tokens. */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "./design/tokens.css";
+@import "./design/base.css";
 
 :root {
-  --bg: #0a0a0a;
-  --surface: #111111;
-  --surface-2: #1a1a1a;
-  --surface-3: #222222;
-  --border: #262626;
-  --border-strong: #454545;
-  --ink: #ededed;
-  --body: #a1a1a1;
-  --faint: #6b6b6b;
-  --link: #3291ff;
-  --link-soft: rgb(50 145 255 / 0.14);
-  --warn: #f5a623;
-  --warn-soft: rgb(245 166 35 / 0.14);
-  --danger: #ff4444;
-  --danger-soft: rgb(255 68 68 / 0.14);
-  --ok: #4ade80;
-  --ok-soft: rgb(74 222 128 / 0.12);
-  --radius: 6px;
-  --radius-lg: 10px;
-  --sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
-  --mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
-  color-scheme: dark;
+  --ink: var(--text);
+  --body: var(--text-2);
+  --faint: var(--text-3);
+  --link: var(--accent-text);
+  --link-soft: var(--accent-soft);
+  --warn-soft: var(--signal-soft);
+  --danger: var(--error);
+  --danger-soft: color-mix(in srgb, var(--error) 14%, transparent);
+  --ok-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+  --radius: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --sans: "Geist Variable", var(--font-sans);
+  --mono: "Geist Mono Variable", var(--font-mono);
   font-family: var(--sans);
   font-size: 13.5px;
   line-height: 20px;
@@ -80,10 +73,9 @@ h2 {
   letter-spacing: -0.01em;
 }
 h3 {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0em;
   color: var(--faint);
 }
 
@@ -128,13 +120,14 @@ button:disabled {
   cursor: default;
 }
 button.primary {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent-fill);
 }
 button.primary:hover:not(:disabled) {
-  background: #ffffff;
-  border-color: #ffffff;
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  filter: brightness(1.08);
 }
 button.ghost {
   background: transparent;
@@ -279,6 +272,19 @@ tbody tr:hover td {
 }
 tbody tr.selected td {
   background: var(--link-soft);
+}
+tbody tr.selected td:first-child {
+  position: relative;
+}
+tbody tr.selected td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--ink-tab-inset);
+  bottom: var(--ink-tab-inset);
+  width: var(--ink-tab-thickness);
+  border-radius: var(--ink-tab-radius);
+  background: var(--accent);
 }
 tbody tr.clickable {
   cursor: pointer;

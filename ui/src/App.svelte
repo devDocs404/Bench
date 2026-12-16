@@ -118,10 +118,10 @@
     </button>
 
     <nav class="primary" aria-label="Sections">
-      <button class:on={section === "prints"} onclick={() => go({ view: "projects" })}>
+      <button class:on={section === "prints"} class:ink-tab-h={section === "prints"} onclick={() => go({ view: "projects" })}>
         <Icon name="box" size={15} /> Prints
       </button>
-      <button class:on={section === "inventory"} onclick={() => go({ view: "parts" })}>
+      <button class:on={section === "inventory"} class:ink-tab-h={section === "inventory"} onclick={() => go({ view: "parts" })}>
         <Icon name="cpu" size={15} /> Inventory
         {#if lowCount > 0}<span class="pip" title="{lowCount} low-stock parts"></span>{/if}
       </button>
@@ -179,7 +179,7 @@
   {#if tabs.length && route.view !== "project"}
     <nav class="subbar" aria-label="Pages">
       {#each tabs as t}
-        <button class:on={t.active} onclick={() => go(t.route)}>
+        <button class:on={t.active} class:ink-tab-h={t.active} onclick={() => go(t.route)}>
           {t.label}
           {#if t.count != null}<span class="count" class:warn={t.warn}>{t.count}</span>{/if}
         </button>
@@ -333,7 +333,6 @@
   }
   .subbar button.on {
     color: var(--ink);
-    box-shadow: inset 0 -2px 0 var(--ink);
   }
   .count {
     font-family: var(--mono);
